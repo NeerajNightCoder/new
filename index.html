@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventKaraDo - Coming Soon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117; /* GitHub dark theme background */
+            background-image: radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                              radial-gradient(circle at 85% 50%, rgba(139, 92, 246, 0.15) 0%, transparent 50%);
+            background-size: 200% 200%;
+            animation: backgroundPan 15s ease infinite;
+            overflow: hidden; /* Hide overflow to prevent scrollbars from particles */
+        }
+
+        @keyframes backgroundPan {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .gradient-text {
+            background-image: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
+        }
+
+        /* Typewriter effect styles */
+        .typewriter h1 {
+            overflow: hidden; /* Hide the overflowed text */
+            border-right: .15em solid transparent; /* The blinking cursor */
+            white-space: nowrap; /* Prevent text from wrapping */
+            margin: 0 auto;
+            letter-spacing: .15em; /* Space out the letters */
+            animation: 
+                typing 3.5s steps(11, end),
+                blink-caret .75s step-end infinite;
+        }
+        
+        /* The typing animation */
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        
+        /* The blinking cursor animation */
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #ffffff; }
+        }
+
+        /* Balloon animation */
+        @keyframes float-away {
+            0% {
+                transform: translate(0, 100vh) rotate(0deg);
+                opacity: 0.5;
+            }
+            100% {
+                transform: translate(-100vw, -100vh) rotate(180deg);
+                opacity: 0;
+            }
+        }
+        .balloon-wrap {
+            position: absolute;
+            bottom: -50px;
+            animation: float-away linear infinite;
+            z-index: 0;
+        }
+
+        .balloon {
+            font-size: 3rem; /* Adjust size of balloons */
+            display: block;
+        }
+
+        #particle-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen flex items-center justify-center p-4 relative">
+    
+    <!-- Canvas for particle effect -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Balloon elements positioned absolutely, with a new animation -->
+    <div class="balloon-wrap" style="left: 10%; animation-duration: 10s; animation-delay: 0s;">
+        <span class="balloon">🎈</span>
+    </div>
+    <div class="balloon-wrap" style="left: 30%; animation-duration: 12s; animation-delay: 2s;">
+        <span class="balloon">🎈</span>
+    </div>
+    <div class="balloon-wrap" style="left: 50%; animation-duration: 14s; animation-delay: 4s;">
+        <span class="balloon">🎈</span>
+    </div>
+    <div class="balloon-wrap" style="left: 70%; animation-duration: 11s; animation-delay: 6s;">
+        <span class="balloon">🎈</span>
+    </div>
+    <div class="balloon-wrap" style="left: 90%; animation-duration: 13s; animation-delay: 8s;">
+        <span class="balloon">🎈</span>
+    </div>
+
+    <!-- Main Content Container -->
+    <div class="relative max-w-4xl w-full mx-auto text-center p-8 md:p-12 bg-gray-900/50 backdrop-blur-sm rounded-3xl shadow-2xl border border-gray-800 z-10">
+        
+        <!-- Main Heading with typewriter effect -->
+        <div class="typewriter">
+            <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight leading-tight">
+                <span class="gradient-text bg-clip-text text-transparent">EventKaraDo</span>
+            </h1>
+        </div>
+        
+        <!-- Subtitle -->
+        <p class="mt-4 text-4xl md:text-5xl text-gray-200 font-bold tracking-wider">
+            COMING SOON
+        </p>
+
+    </div>
+
+    <script>
+        // Particle effect script
+        window.onload = function() {
+            const canvas = document.getElementById('particle-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let rafId;
+
+            // Set canvas size
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            // Particle constructor
+            function Particle(x, y) {
+                this.x = x;
+                this.y = y;
+                this.radius = Math.random() * 2 + 1;
+                this.color = '#ffffff';
+                this.velocity = {
+                    x: (Math.random() - 0.5) * 0.5,
+                    y: (Math.random() - 0.5) * 0.5
+                };
+            }
+
+            // Draw a single particle
+            Particle.prototype.draw = function() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            };
+
+            // Update particle position
+            Particle.prototype.update = function() {
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+
+                // Wrap particles around the screen
+                if (this.x < 0 || this.x > canvas.width) this.x = (this.x < 0) ? canvas.width : 0;
+                if (this.y < 0 || this.y > canvas.height) this.y = (this.y < 0) ? canvas.height : 0;
+            };
+
+            // Create initial particles
+            function init() {
+                particles = [];
+                for (let i = 0; i < 150; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * canvas.height;
+                    particles.push(new Particle(x, y));
+                }
+            }
+
+            // Animate particles
+            function animate() {
+                rafId = requestAnimationFrame(animate);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Update and draw particles
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                
+                // Draw lines between nearby particles
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p1 = particles[i];
+                        const p2 = particles[j];
+                        const dist = Math.sqrt(Math.pow(p1.x - p2.x, 2) + Math.pow(p1.y - p2.y, 2));
+                        
+                        if (dist < 100) {
+                            ctx.beginPath();
+                            ctx.moveTo(p1.x, p1.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = `rgba(255, 255, 255, ${1 - dist / 100})`;
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+            
+            init();
+            animate();
+        };
+    </script>
+</body>
+</html>
